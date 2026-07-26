@@ -420,10 +420,54 @@
 </footer>
 
 <script>
+  // === Telegram-сповіщення ===
+  // 1. Створи бота через @BotFather в Telegram → команда /newbot → отримаєш токен
+  // 2. Напиши своєму боту будь-що (наприклад "старт"), потім відкрий у браузері:
+  //    https://api.telegram.org/bot<ТВІЙ_ТОКЕН>/getUpdates
+  //    Знайди там "chat":{"id":ЦИФРИ} — це і є CHAT_ID
+  // 3. Встав обидва значення нижче
+  const TELEGRAM_BOT_TOKEN = "8831153331:AAHuAro4bf-AZ2JDtt_8PK2KOLDLMBtMi-I";
+  const TELEGRAM_CHAT_ID = "936987931";
+
   document.getElementById('contact-form').addEventListener('submit', function(e){
     e.preventDefault();
-    this.style.display = 'none';
-    document.getElementById('contact-success').classList.add('show');
+
+    const name = document.getElementById('name').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const car = document.getElementById('car').value;
+    const comment = document.getElementById('comment').value.trim();
+
+    const text =
+      `🚗 Нова заявка з AVTOKLUB\n` +
+      `Ім'я: ${name}\n` +
+      `Контакт: ${phone}\n` +
+      `Авто: ${car}\n` +
+      (comment ? `Коментар: ${comment}` : `Коментар: —`);
+
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const originalLabel = submitBtn.textContent;
+    submitBtn.textContent = 'Надсилаємо...';
+    submitBtn.disabled = true;
+
+    fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: text })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.ok) {
+        this.style.display = 'none';
+        document.getElementById('contact-success').classList.add('show');
+      } else {
+        throw new Error('Telegram API error');
+      }
+    })
+    .catch(() => {
+      submitBtn.textContent = originalLabel;
+      submitBtn.disabled = false;
+      alert('Не вдалося відправити заявку. Перевір TELEGRAM_BOT_TOKEN і TELEGRAM_CHAT_ID у коді сторінки.');
+    });
   });
 </script>
 
