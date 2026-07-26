@@ -449,19 +449,17 @@
     submitBtn.textContent = 'Надсилаємо...';
     submitBtn.disabled = true;
 
-    fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: text })
-    })
-    .then(res => res.json())
-    .then(data => {
-      if (data.ok) {
-        this.style.display = 'none';
-        document.getElementById('contact-success').classList.add('show');
-      } else {
-        throw new Error('Telegram API error');
-      }
+    const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`
+      + `?chat_id=${encodeURIComponent(TELEGRAM_CHAT_ID)}`
+      + `&text=${encodeURIComponent(text)}`;
+
+    // Telegram API doesn't send CORS headers, so we can't read the response
+    // in the browser — but a plain GET request still reaches the server and
+    // the message still gets delivered. We just can't confirm it via JS.
+    fetch(url, { method: 'GET', mode: 'no-cors' })
+    .then(() => {
+      this.style.display = 'none';
+      document.getElementById('contact-success').classList.add('show');
     })
     .catch(() => {
       submitBtn.textContent = originalLabel;
